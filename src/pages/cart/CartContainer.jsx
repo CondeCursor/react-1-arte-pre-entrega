@@ -2,13 +2,25 @@ import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from '../../context/CartContext';
 import './CartContainer.css';
-import { ItemCountContainer } from '../../components/itemCount/ItemCountContainer';
 
 export const CartContainer = () => {
   const { cart, clear, eliminar, cartTotalPrice } = useContext(CartContext);
-
   const totalPrice = cartTotalPrice();
 
+  // Validación: Si el carrito está vacío, mostramos una vista alternativa
+  if (cart.length === 0) {
+    return (
+      <div className='body-cart'>
+        <h2>Tu carrito está vacío</h2>
+        <p>Parece que aún no has agregado productos.</p>
+        <Link to='/'>
+          <button>Ir a la tienda</button>
+        </Link>
+      </div>
+    );
+  }
+
+  // Renderizado normal cuando hay productos
   return (
     <div className='body-cart'>
       {cart.map(({ id, img, title, price, quantity }) => (
@@ -17,20 +29,21 @@ export const CartContainer = () => {
             <img src={img} alt={title} />
           </section>
           <Link to={`/article/${id}`}>
-            <p className='nombre'>nombre: {title}</p>
+            <p className='nombre'>Nombre: {title}</p>
           </Link>
           <p>Cantidad: {quantity}</p>
-          {/* <ItemCountContainer stock={stock} /> */}
-          <p className='precio'>precio: {price}</p>
-          <button onClick={() => eliminar(id)}>eliminar</button>
+          <p className='precio'>Precio unitario: ${price}</p>
+          <button onClick={() => eliminar(id)}>Eliminar producto</button>
         </article>
       ))}
 
-      <h2>Total {totalPrice}</h2>
-      <button onClick={clear}> Vaciar carrito</button>
-      <Link to='/checkout'>
-        <button>Terminar compra</button>
-      </Link>
+      <div className='cart-summary'>
+        <h2>Total de la compra: ${totalPrice}</h2>
+        <button onClick={clear}>Vaciar carrito</button>
+        <Link to='/checkout'>
+          <button className='btn-checkout'>Terminar compra</button>
+        </Link>
+      </div>
     </div>
   );
 };

@@ -1,11 +1,22 @@
-import { ProductCard } from '../../components/productCard/ProductCard';
 import { ProductCardConteiner } from '../../components/productCard/ProductCardContainer';
 import './ItemList.css';
 
-export const ItemList = ({ stock }) => {
+// AHORA RECIBIMOS "items" EN LUGAR DE "stock"
+export const ItemList = ({ items }) => {
+  
+  // Si no hay productos, mostramos un mensaje amigable
+  if (!items || items.length === 0) {
+    return (
+      <div className='box-articles'>
+        <h2>No se encontraron productos disponibles.</h2>
+      </div>
+    );
+  }
+
   return (
     <div className='box-articles'>
-      {stock.map(({ id, title, price, img, description }) => {
+      {/* Mapeamos sobre "items" */}
+      {items.map(({ id, title, price, img, description }) => {
         return (
           <ProductCardConteiner
             key={id}

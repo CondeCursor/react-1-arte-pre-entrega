@@ -1,15 +1,18 @@
-import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { initializeApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_APIKEY,
-  authDomain: import.meta.env.VITE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_MESSAGING,
-  appId: import.meta.env.VITE_APP_ID,
+  apiKey: "AIzaSyBNpx0bkrrHo8IfMAuxmkAFGjhbZDdPdG4",
+  authDomain: "tienda-de-arte-2ee3c.firebaseapp.com",
+  projectId: "tienda-de-arte-2ee3c",
+  storageBucket: "tienda-de-arte-2ee3c.firebasestorage.app",
+  messagingSenderId: "1079810599592",
+  appId: "1:1079810599592:web:95c6b75108c44c18f9709d",
+  measurementId: "G-F0QC9X82X4"
 };
 
+// Inicializar Firebase
 const app = initializeApp(firebaseConfig);
 
+// Inicializar Firestore y exportarlo para usarlo en tus containers
 export const dataBase = getFirestore(app);

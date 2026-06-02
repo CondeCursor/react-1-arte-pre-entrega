@@ -3,6 +3,7 @@ import { createContext, useState } from 'react';
 export const CartContext = createContext();
 
 export const CartContextProvider = ({ children }) => {
+  // Estado inicial que intenta recuperar el carrito desde localStorage
   const [cart, setCart] = useState(
     JSON.parse(localStorage.getItem('cart')) || []
   );
@@ -10,9 +11,9 @@ export const CartContextProvider = ({ children }) => {
   const addToCart = (article) => {
     const validate = validateCart(article.id);
     if (validate) {
+      // Si el artículo existe, actualizamos su cantidad
       let newCart = cart.map((element) => {
         if (element.id === article.id) {
-          console.log(element);
           return {
             ...element,
             quantity: article.quantity,
@@ -25,14 +26,15 @@ export const CartContextProvider = ({ children }) => {
       setCart(newCart);
       localStorage.setItem('cart', JSON.stringify(newCart));
     } else {
-      setCart([...cart, article]);
-      localStorage.setItem('cart', JSON.stringify([...cart, article]));
+      // Si es nuevo, lo agregamos al array
+      const updatedCart = [...cart, article];
+      setCart(updatedCart);
+      localStorage.setItem('cart', JSON.stringify(updatedCart));
     }
   };
 
   const validateCart = (id) => {
-    const validate = cart.some((element) => element.id === id);
-    return validate;
+    return cart.some((element) => element.id === id);
   };
 
   const clear = () => {
@@ -46,27 +48,20 @@ export const CartContextProvider = ({ children }) => {
     localStorage.setItem('cart', JSON.stringify(newCart));
   };
 
+  // Calcula el total de artículos (suma de las cantidades)
   const cartTotalArticles = () => {
-    let totalQuantity = cart.reduce((acc, element) => {
-      return acc + element.quantity;
-    }, 0);
-    return totalQuantity;
+    return cart.reduce((acc, element) => acc + element.quantity, 0);
   };
 
+  // Calcula el precio total del carrito
   const cartTotalPrice = () => {
-    let totalPrice = cart.reduce((acc, element) => {
-      return acc + element.quantity * element.price;
-    }, 0);
-    return totalPrice;
+    return cart.reduce((acc, element) => acc + element.quantity * element.price, 0);
   };
 
+  // Corrección: Devuelve 0 si el ítem no existe para evitar errores en otros componentes
   const cartTotalQuantityId = (id) => {
-    let item = cart.find((element) => element.id === id);
-    if (item) {
-      return item.quantity;
-    } else {
-      return item;
-    }
+    const item = cart.find((element) => element.id === id);
+    return item ? item.quantity : 0;
   };
 
   const dataCart = {
@@ -78,7 +73,10 @@ export const CartContextProvider = ({ children }) => {
     cartTotalPrice,
     cartTotalQuantityId,
   };
+
   return (
-    <CartContext.Provider value={dataCart}> {children} </CartContext.Provider>
+    <CartContext.Provider value={dataCart}>
+      {children}
+    </CartContext.Provider>
   );
 };

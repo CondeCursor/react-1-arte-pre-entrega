@@ -1,5 +1,4 @@
 import { useParams } from 'react-router-dom';
-
 import { ItemList } from './ItemList';
 import { useEffect, useState } from 'react';
 import { Loader } from '../../components/loader/Loader';
@@ -9,32 +8,42 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 export const ItemListContainer = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { category } = useParams();
-  const [stock, setStock] = useState([]);
+  const [items, setItems] = useState([]);
 
   useEffect(() => {
-    let articleCollection = collection(dataBase, 'articles');
+    setIsLoading(true);
 
-    let ask;
-
-    if (category) {
-      let articlesFiltered = query(
-        articleCollection,
-        where('category', '==', category)
-      );
-      ask = articlesFiltered;
-    } else {
-      ask = articleCollection;
-    }
+    // Asegúrate de que el nombre de la colección sea 'articles' (o como se llame en tu Firebase)
+    const articleCollection = collection(dataBase, 'articles');
+    
+    const ask = category 
+      ? query(articleCollection, where('category', '==', category)) 
+      : articleCollection;
 
     getDocs(ask)
       .then((res) => {
-        let arrayDecrypted = res.docs.map((element) => {
-          return { ...element.data(), id: element.id };
-        });
-        setStock(arrayDecrypted);
+        const arrayDecrypted = res.docs.map((element) => ({ 
+          ...element.data(), 
+          id: element.id 
+        }));
+        setItems(arrayDecrypted);
       })
-      .finally(() => setIsLoading(false));
+      .catch((error) => {
+        console.error("Error al obtener los artículos: ", error);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, [category]);
 
-  return <>{isLoading ? <Loader /> : <ItemList stock={stock} />}</>;
+  return (
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        // AQUÍ PASAMOS LOS DATOS COMO LA PROP "items"
+        <ItemList items={items} />
+      )}
+    </>
+  );
 };
