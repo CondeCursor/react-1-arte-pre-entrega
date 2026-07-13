@@ -1,49 +1,56 @@
-import { useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { CartContext } from '../../context/CartContext';
-import './CartContainer.css';
+import React, { createContext, useState } from 'react';
 
-export const CartContainer = () => {
-  const { cart, clear, eliminar, cartTotalPrice } = useContext(CartContext);
-  const totalPrice = cartTotalPrice();
+export const CartContext = createContext();
 
-  // Validación: Si el carrito está vacío, mostramos una vista alternativa
-  if (cart.length === 0) {
+export const CartProvider = ({ children }) => {
+    const [cart, setCart] = useState([]);
+
+    // Agregar producto al carrito
+    const agregarAlCarrito = (item, cantidad) => {
+        const productoAgregado = { ...item, cantidad };
+        const nuevoCarrito = [...cart];
+        
+        const estaEnElCarrito = nuevoCarrito.find((producto) => producto.id === productoAgregado.id);
+
+        if (estaEnElCarrito) {
+            estaEnElCarrito.cantidad += cantidad;
+        } else {
+            nuevoCarrito.push(productoAgregado);
+        }
+        setCart(nuevoCarrito);
+    };
+
+    // Eliminar un producto específico por su ID
+    const eliminarProducto = (id) => {
+        const carritoActualizado = cart.filter((producto) => producto.id !== id);
+        setCart(carritoActualizado);
+    };
+
+    // Vaciar todo el carrito
+    const vaciarCarrito = () => {
+        setCart([]);
+    };
+
+    // Calcular cantidad total de productos
+    const cantidadCarrito = () => {
+        return cart.reduce((acc, prod) => acc + prod.cantidad, 0);
+    };
+
+    // Calcular precio total de la compra
+    const totalPrecio = () => {
+        return cart.reduce((acc, prod) => acc + (prod.precio * prod.cantidad), 0);
+    };
+
     return (
-      <div className='body-cart'>
-        <h2>Tu carrito está vacío</h2>
-        <p>Parece que aún no has agregado productos.</p>
-        <Link to='/'>
-          <button>Ir a la tienda</button>
-        </Link>
-      </div>
+        <CartContext.Provider value={{ 
+            cart, 
+            agregarAlCarrito, 
+            eliminarProducto, 
+            vaciarCarrito, 
+            cantidadCarrito, 
+            totalPrecio 
+        }}>
+            {children}
+        </CartContext.Provider>
     );
-  }
-
-  // Renderizado normal cuando hay productos
-  return (
-    <div className='body-cart'>
-      {cart.map(({ id, img, title, price, quantity }) => (
-        <article key={id} className='box-item-cart'>
-          <section className='box-img-cart'>
-            <img src={img} alt={title} />
-          </section>
-          <Link to={`/article/${id}`}>
-            <p className='nombre'>Nombre: {title}</p>
-          </Link>
-          <p>Cantidad: {quantity}</p>
-          <p className='precio'>Precio unitario: ${price}</p>
-          <button onClick={() => eliminar(id)}>Eliminar producto</button>
-        </article>
-      ))}
-
-      <div className='cart-summary'>
-        <h2>Total de la compra: ${totalPrice}</h2>
-        <button onClick={clear}>Vaciar carrito</button>
-        <Link to='/checkout'>
-          <button className='btn-checkout'>Terminar compra</button>
-        </Link>
-      </div>
-    </div>
-  );
 };

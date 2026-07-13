@@ -1,12 +1,5 @@
 export let articles = [
-  // {
-  //   title: 'Pintura 1',
-  //   price: 12432,
-  //   description: '',
-  //   img: 'https://res.cloudinary.com/dlzprr6nc/image/upload/v1709093366/Art/PORTRAITS/DAISY_1_md0wtf.jpg',
-  //   stock: 12,
-  //   category: 'portraits',
-  // },
+
   {
     title: 'Pintura 2',
     price: 14500,

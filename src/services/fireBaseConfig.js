@@ -1,5 +1,7 @@
+JavaScript
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth"; 
 
 const firebaseConfig = {
   apiKey: "AIzaSyBNpx0bkrrHo8IfMAuxmkAFGjhbZDdPdG4",
@@ -11,8 +13,12 @@ const firebaseConfig = {
   measurementId: "G-F0QC9X82X4"
 };
 
-// Inicializar Firebase
+// 1. Inicializar la app
 const app = initializeApp(firebaseConfig);
 
-// Inicializar Firestore y exportarlo para usarlo en tus containers
-export const dataBase = getFirestore(app);
+// 2. Inicializar los servicios
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// 3. Exportar todo junto al final
+export { app, db, auth };
